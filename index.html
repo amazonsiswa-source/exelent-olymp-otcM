@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1423"><meta name="description" content="Free 15-minute Nifty and Sensex technical indicator dashboard">
+<link rel="manifest" href="manifest.webmanifest"><title>EXELENT AI Free Market</title>
+<style>
+:root{color-scheme:dark;--bg:#09111e;--panel:#121f31;--line:#293b52;--muted:#9aacc2;--txt:#f4f7fb;--green:#22c88b;--red:#ff6576;--yellow:#f4c15b;--blue:#72aaff}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#101d30,#080e18 65%);color:var(--txt);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:780px;margin:auto;padding:14px 12px 38px}.head{display:flex;align-items:center;justify-content:space-between;gap:8px}.brand{font-weight:900;letter-spacing:.09em}.sub{font-size:11px;color:var(--muted)}.free{font-size:11px;color:var(--green);border:1px solid #23684f;border-radius:20px;padding:6px 10px}
+h1{font-size:23px;margin:22px 0 4px}.muted{color:var(--muted)}.small{font-size:12px}.card{background:rgba(18,31,49,.96);border:1px solid var(--line);border-radius:16px;padding:13px;margin:12px 0}
+select,button{border-radius:10px;padding:11px;background:#0b1727;border:1px solid var(--line);color:var(--txt);font:inherit}button{background:#1d3a5c;font-weight:700;cursor:pointer}.controls{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tile{background:#0b1727;border:1px solid var(--line);padding:11px;border-radius:11px}.big{font-size:27px;font-weight:850}.status{font-size:23px;font-weight:900}.tag{font-size:11px;border-radius:20px;padding:5px 9px;background:#26364c;color:#c6d5e8}
+canvas{width:100%;height:210px;display:block;background:#0a1422;border:1px solid var(--line);border-radius:10px;margin-top:10px}
+.item{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.yes{color:var(--green)}.no{color:var(--red)}.wait{color:var(--yellow)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1;min-width:130px}.note{background:#2b2516;color:#f4dfaa;padding:10px;border-radius:9px;font-size:12px;line-height:1.5}
+footer{font-size:11px;color:var(--muted);line-height:1.55;margin-top:18px}
+@media(max-width:420px){.big{font-size:23px}canvas{height:185px}}
+</style></head>
+<body><main>
+<div class="head"><div><div class="brand">EXELENT AI</div><div class="sub">FREE INDIAN MARKET SIGNAL ENGINE</div></div><span class="free">NO SUBSCRIPTION</span></div>
+<h1>5 Confirmation Dashboard</h1><p class="muted small">NIFTY 50 • SENSEX • 15-minute candles</p>
+<section class="card">
+ <div class="controls"><select id="symbol"><option value="^NSEI">NIFTY 50</option><option value="^BSESN">SENSEX</option></select><select disabled><option>15 Minutes</option></select></div>
+ <div class="row" style="display:flex;justify-content:space-between;align-items:center;margin-top:12px"><span class="small muted">DATA SOURCE: YAHOO FINANCE (UNOFFICIAL)</span><span id="feed" class="tag">NOT LOADED</span></div>
+ <div class="grid" style="margin-top:10px">
+  <div class="tile"><div class="small muted">LATEST AVAILABLE CLOSE</div><div id="price" class="big">—</div></div>
+  <div class="tile"><div class="small muted">LAST CANDLE TIME</div><div id="candleTime" style="font-weight:700;margin-top:8px">—</div></div>
+ </div>
+ <canvas id="chart" width="700" height="230"></canvas>
+ <div class="small muted" id="chartHint" style="margin-top:7px">Chart will appear after data loads.</div>
+ <div class="actions" style="margin-top:12px"><button id="refresh">Refresh data</button><button id="notify" style="background:#182638">Enable alerts</button></div>
+ <div class="small muted" id="status" aria-live="polite" style="margin-top:8px">Loading free market data…</div>
+</section>
+<section class="card">
+ <div class="grid">
+  <div class="tile"><div class="small muted">SIGNAL</div><div id="signal" class="status wait">WAIT</div></div>
+  <div class="tile"><div class="small muted">CONFIRMATIONS</div><div id="score" class="big">0 / 5</div></div>
+  <div class="tile"><div class="small muted">ENTRY REFERENCE</div><b id="entry">—</b></div>
+  <div class="tile"><div class="small muted">ATR-BASED SL REFERENCE</div><b id="sl">—</b></div>
+ </div>
+ <div style="margin-top:13px"><b>Five technical confirmations</b>
+  <div id="checks">
+   <div class="item"><span>1. EMA 9 / EMA 21 trend</span><b id="c0" class="wait">—</b></div>
+   <div class="item"><span>2. RSI 14 momentum</span><b id="c1" class="wait">—</b></div>
+   <div class="item"><span>3. MACD 12,26,9</span><b id="c2" class="wait">—</b></div>
+   <div class="item"><span>4. ADX 14 + DMI</span><b id="c3" class="wait">—</b></div>
+   <div class="item"><span>5. Supertrend 10,3</span><b id="c4" class="wait">—</b></div>
+  </div>
+ </div>
+ <p class="small muted" id="reason">Signal requires all five indicators to agree on the latest completed candle.</p>
+</section>
+<section class="card">
+ <b>Important — free data limitations</b>
+ <div class="note" style="margin-top:9px">Yahoo Finance is an unofficial data source, not an exchange-authorized guaranteed feed. It may be delayed, incomplete, rate-limited or unavailable. The app only calculates signals when enough valid candles are received. No live-data or profit guarantee. Do not use delayed data for fast intraday execution.</div>
+ <p class="small muted">This app does not connect to Groww or place orders. Entry and stop-loss are reference calculations only; position sizing and risk must be decided separately.</p>
+</section>
+<footer>Indicators are calculated in your browser from downloaded 15-minute OHLC candles. Signals use the most recent completed candle, not the still-forming candle. For educational testing only; not investment advice. Technical confirmations do not make a trade safe or guarantee profit.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const proxy='https://proxy.cors.dev/';
+let lastAlertKey='',bars=[];
+const fmt=n=>Number.isFinite(n)?n.toLocaleString('en-IN',{maximumFractionDigits:2}):'—';
+function ema(a,p){let out=Array(a.length).fill(null),k=2/(p+1),v=null;a.forEach((x,i)=>{if(!Number.isFinite(x))return;v=v===null?x:x*k+v*(1-k);out[i]=v});return out}
+function rsi(a,p=14){let out=Array(a.length).fill(null);for(let i=p;i<a.length;i++){let up=0,dn=0;for(let j=i-p+1;j<=i;j++){let d=a[j]-a[j-1];if(d>0)up+=d;else dn-=d}let rs=dn===0?100:up/dn;out[i]=100-100/(1+rs)}return out}
+function macd(a){let e12=ema(a,12),e26=ema(a,26),line=a.map((_,i)=>e12[i]-e26[i]),valid=line.map(x=>Number.isFinite(x)?x:0),sig=ema(valid,9);return {line,sig}}
+function adxCalc(b,p=14){let n=b.length,tr=[],plus=[],minus=[];for(let i=0;i<n;i++){if(i===0){tr.push(b[i].h-b[i].l);plus.push(0);minus.push(0);continue}let up=b[i].h-b[i-1].h,down=b[i-1].l-b[i].l;tr.push(Math.max(b[i].h-b[i].l,Math.abs(b[i].h-b[i-1].c),Math.abs(b[i].l-b[i-1].c)));plus.push(up>down&&up>0?up:0);minus.push(down>up&&down>0?down:0)}
+ let atr=ema(tr,p),pdm=ema(plus,p),mdm=ema(minus,p),pdi=atr.map((x,i)=>x?100*pdm[i]/x:0),mdi=atr.map((x,i)=>x?100*mdm[i]/x:0),dx=pdi.map((x,i)=>pdi[i]+mdi[i]?100*Math.abs(x-mdi[i])/(x+mdi[i]):0);return {adx:ema(dx,p),pdi,mdi,atr}}
+function supertrend(b,p=10,mult=3){let a=adxCalc(b,p).atr,upper=[],lower=[],dir=Array(b.length).fill(1);for(let i=0;i<b.length;i++){let mid=(b[i].h+b[i].l)/2;upper[i]=mid+mult*(a[i]||0);lower[i]=mid-mult*(a[i]||0);if(i){if(b[i].c>upper[i-1])dir[i]=1;else if(b[i].c<lower[i-1])dir[i]=-1;else dir[i]=dir[i-1];if(dir[i]>0)lower[i]=Math.max(lower[i],lower[i-1]);else upper[i]=Math.min(upper[i],upper[i-1]);}}return {dir,atr:a}}
+function draw(data){let c=$('chart'),ctx=c.getContext('2d'),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);if(!data.length)return;let lo=Math.min(...data.map(x=>x.l)),hi=Math.max(...data.map(x=>x.h)),pad=(hi-lo)*.08||1;lo-=pad;hi+=pad;ctx.strokeStyle='#293b52';ctx.fillStyle='#9aacc2';ctx.font='12px sans-serif';for(let i=0;i<5;i++){let y=10+i*(h-25)/4;ctx.beginPath();ctx.moveTo(38,y);ctx.lineTo(w-8,y);ctx.stroke();ctx.fillText(fmt(hi-(hi-lo)*i/4),2,y+4)}
+let step=(w-55)/data.length,cw=Math.max(2,step*.55);data.forEach((b,i)=>{let x=42+i*step+step/2,y=v=>10+(hi-v)/(hi-lo)*(h-25);ctx.strokeStyle=ctx.fillStyle=b.c>=b.o?'#22c88b':'#ff6576';ctx.beginPath();ctx.moveTo(x,y(b.h));ctx.lineTo(x,y(b.l));ctx.stroke();ctx.fillRect(x-cw/2,Math.min(y(b.o),y(b.c)),cw,Math.max(1,Math.abs(y(b.o)-y(b.c))))})}
+function paintCheck(i,txt,ok){let e=$('c'+i);e.textContent=txt;e.className=ok?'yes':'no'}
+async function load(){ $('feed').textContent='LOADING';$('status').textContent='Free Yahoo data fetch हो रहा है…';$('signal').textContent='WAIT';$('signal').className='status wait';
+ try{
+  let sym=$('symbol').value,url='https://query1.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(sym)+'?range=5d&interval=15m';
+  let res=await fetch(proxy+url,{cache:'no-store'});if(!res.ok)throw Error('Data provider response '+res.status);
+  let j=await res.json(),r=j.chart?.result?.[0];if(!r)throw Error(j.chart?.error?.description||'No chart data');
+  let q=r.indicators.quote[0],ts=r.timestamp||[];
+  bars=ts.map((t,i)=>({t,o:q.open[i],h:q.high[i],l:q.low[i],c:q.close[i],v:q.volume?.[i]||0})).filter(x=>[x.o,x.h,x.l,x.c].every(Number.isFinite));
+  // Ignore the current, incomplete 15-minute candle.
+  let now=Date.now()/1000;bars=bars.filter(x=>x.t+15*60<=now);
+  if(bars.length<45)throw Error('Not enough completed 15-minute candles to calculate indicators.');
+  let c=bars.map(x=>x.c),e9=ema(c,9),e21=ema(c,21),rr=rsi(c),mm=macd(c),ad=adxCalc(bars),st=supertrend(bars);
+  let i=bars.length-1,up=[e9[i]>e21[i],rr[i]>50,mm.line[i]>mm.sig[i],ad.adx[i]>=20&&ad.pdi[i]>ad.mdi[i],st.dir[i]===1],dn=[e9[i]<e21[i],rr[i]<50,mm.line[i]<mm.sig[i],ad.adx[i]>=20&&ad.mdi[i]>ad.pdi[i],st.dir[i]===-1];
+  let nu=up.filter(Boolean).length,nd=dn.filter(Boolean).length,signal=nu===5?'BUY':nd===5?'SELL':'WAIT',b=bars[i];
+  $('price').textContent=fmt(b.c);$('candleTime').textContent=new Date(b.t*1000).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',day:'2-digit',month:'short'});
+  $('feed').textContent='DATA RECEIVED';$('feed').style.color='var(--green)';draw(bars.slice(-45));
+  paintCheck(0,e9[i]>e21[i]?'BULLISH':'BEARISH',e9[i]>e21[i]||e9[i]<e21[i]);
+  paintCheck(1,'RSI '+fmt(rr[i])+(rr[i]>50?' ↑':' ↓'),rr[i]!==50);
+  paintCheck(2,mm.line[i]>mm.sig[i]?'BULLISH':'BEARISH',mm.line[i]!==mm.sig[i]);
+  paintCheck(3,'ADX '+fmt(ad.adx[i])+' | '+(ad.pdi[i]>ad.mdi[i]?'+DI':'−DI'),ad.adx[i]>=20);
+  paintCheck(4,st.dir[i]===1?'BULLISH':'BEARISH',true);
+  $('score').textContent=(signal==='BUY'?nu:signal==='SELL'?nd:Math.max(nu,nd))+' / 5';
+  $('signal').textContent=signal;$('signal').className='status '+(signal==='BUY'?'yes':signal==='SELL'?'no':'wait');
+  $('entry').textContent=fmt(b.c);let risk=ad.atr[i]*1.5;$('sl').textContent=signal==='BUY'?fmt(b.c-risk):signal==='SELL'?fmt(b.c+risk):'—';
+  $('reason').textContent=signal==='WAIT'?`BUY confirmations ${nu}/5 • SELL confirmations ${nd}/5. All five must agree.`:`All five ${signal} conditions agree on the latest completed candle. Verify data freshness and risk.`;
+  $('status').textContent='Updated. Auto-refresh every 5 minutes while this page is open.';
+  let key=sym+'-'+b.t+'-'+signal;if(signal!=='WAIT'&&key!==lastAlertKey){lastAlertKey=key;if('Notification'in window&&Notification.permission==='granted')new Notification('EXELENT AI '+signal,{body:(sym==='^NSEI'?'NIFTY 50':'SENSEX')+' • 5/5 confirmations • '+fmt(b.c)});}
+ }catch(err){$('feed').textContent='DATA UNAVAILABLE';$('feed').style.color='var(--red)';$('status').textContent='Data load नहीं हुआ: '+err.message+'. थोड़ी देर बाद Refresh करें।';$('signal').textContent='WAIT';$('score').textContent='— / 5';$('reason').textContent='Data unavailable — no signal generated.';$('price').textContent='—';$('candleTime').textContent='—';}
+}
+$('refresh').onclick=load;$('symbol').onchange=load;
+$('notify').onclick=async()=>{if(!('Notification'in window)){$('status').textContent='इस browser में notifications supported नहीं हैं।';return}let p=await Notification.requestPermission();$('status').textContent=p==='granted'?'Alerts enabled. Page खुला रहने पर नए signal alert मिल सकता है.':'Notification permission नहीं मिली.'};
+load();setInterval(load,300000);
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script></body></html>
